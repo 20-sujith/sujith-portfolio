@@ -1,7 +1,7 @@
 export const experiences = [
   {
     id: 'rathna-softnet',
-    role: 'PHP Developer',
+    role: 'Full Stack Developer',
     company: 'Rathna Softnet Technology',
     location: 'Nagercoil',
     period: 'December 2023 – Present',

@@ -153,7 +153,7 @@ export default function Contact() {
   };
 
   const inputClass = (field) =>
-    `w-full rounded-xl border bg-[var(--bg)]/55 px-4 py-3.5 text-sm text-primary placeholder:text-muted/75 transition-all duration-300 focus:border-[var(--accent-orange)] focus:outline-none ${
+    `input-field w-full rounded-xl border px-4 py-3.5 text-sm transition-all duration-300 focus:border-[var(--accent-orange)] focus:outline-none ${
       errors[field] ? 'border-[#ff4f8b]' : 'border-subtle'
     }`;
 
@@ -375,7 +375,7 @@ export default function Contact() {
               )}
 
               {status.type === 'unconfigured' && (
-                <div className="mt-5 rounded-xl border border-[var(--accent-orange)]/40 bg-[var(--accent-orange)]/10 p-4 text-sm text-primary">
+                <div className="mt-5 rounded-xl border border-[#ff7a3d]/40 bg-[#ff7a3d]/10 p-4 text-sm text-primary">
                   <div className="flex items-start gap-3">
                     <AlertCircle
                       className="mt-0.5 h-4 w-4 shrink-0"

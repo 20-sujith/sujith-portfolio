@@ -133,7 +133,7 @@ function ProjectModal({ project, onClose }) {
                   aria-label={`View ${item.label}`}
                   className={`relative h-14 w-24 shrink-0 overflow-hidden rounded-lg border transition-all duration-200 ${
                     active
-                      ? 'border-[var(--accent-orange)] ring-2 ring-[var(--accent-orange)]/40 opacity-100'
+                      ? 'border-[var(--accent-orange)] ring-2 ring-[#ff7a3d]/40 opacity-100'
                       : 'border-subtle opacity-60 hover:opacity-95'
                   }`}
                 >

@@ -12,6 +12,9 @@
   --text-muted: #6c7483;
   --border: rgba(21, 25, 33, 0.12);
   --border-strong: rgba(21, 25, 33, 0.24);
+  --input-bg: rgba(255, 255, 255, 0.82);
+  --input-placeholder: rgba(78, 86, 101, 0.68);
+  --chip-bg: rgba(255, 255, 255, 0.68);
   --accent-orange: #e45c20;
   --accent-pink: #d93570;
   --nav-bg: rgba(244, 241, 236, 0.72);
@@ -34,6 +37,9 @@ html.dark {
   --text-muted: #7e8694;
   --border: rgba(245, 245, 245, 0.09);
   --border-strong: rgba(245, 245, 245, 0.22);
+  --input-bg: rgba(13, 20, 29, 0.85);
+  --input-placeholder: rgba(167, 173, 183, 0.58);
+  --chip-bg: rgba(11, 16, 23, 0.58);
   --accent-orange: #ff7a3d;
   --accent-pink: #ff4f8b;
   --nav-bg: rgba(17, 25, 35, 0.62);
@@ -133,6 +139,29 @@ html:not(.dark) .noise-overlay {
 
 .surface-panel:hover {
   border-color: var(--border-strong);
+}
+
+.input-field {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+  caret-color: var(--accent-orange);
+}
+
+.input-field::placeholder {
+  color: var(--input-placeholder);
+}
+
+.input-field:-webkit-autofill,
+.input-field:-webkit-autofill:hover,
+.input-field:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset;
+  box-shadow: 0 0 0 1000px var(--input-bg) inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.chip-bg {
+  background-color: var(--chip-bg);
 }
 
 /* Hero display title subtle ambient glow in dark mode */

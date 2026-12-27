@@ -51,7 +51,7 @@ export default function Education() {
 
         <div className="edu-reveal surface-panel mt-8 flex flex-col justify-between gap-8 rounded-2xl p-8 md:flex-row md:items-center md:p-12">
           <div className="flex items-start gap-5">
-            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-subtle bg-[var(--bg)]/60 text-[var(--accent-orange)] sm:flex">
+            <div className="chip-bg hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-subtle text-[var(--accent-orange)] sm:flex">
               <GraduationCap className="h-6 w-6" strokeWidth={1.6} />
             </div>
             <div>

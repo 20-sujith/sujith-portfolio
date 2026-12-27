@@ -165,7 +165,7 @@ export default function Experience() {
                     {exp.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-md bg-[var(--bg)]/60 px-2.5 py-1 font-mono text-[11px] text-secondary"
+                        className="chip-bg rounded-md px-2.5 py-1 font-mono text-[11px] text-secondary"
                       >
                         {tech}
                       </span>

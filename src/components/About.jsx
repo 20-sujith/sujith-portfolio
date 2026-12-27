@@ -160,7 +160,7 @@ export default function About() {
                   <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                     Current Role
                   </span>
-                  <span className="text-primary">PHP Developer</span>
+                  <span className="text-primary">Full Stack Developer</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">

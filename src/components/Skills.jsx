@@ -111,7 +111,7 @@ export default function Skills() {
                 />
 
                 <div className="relative flex items-start justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-subtle bg-[var(--bg)]/50 text-primary transition-colors duration-300 group-hover:border-[var(--accent-orange)] group-hover:text-[var(--accent-orange)]">
+                  <div className="chip-bg flex h-11 w-11 items-center justify-center rounded-xl border border-subtle text-primary transition-colors duration-300 group-hover:border-[var(--accent-orange)] group-hover:text-[var(--accent-orange)]">
                     <Icon className="h-5 w-5" strokeWidth={1.6} />
                   </div>
                   <span className="font-mono text-xs tracking-[0.18em] text-muted">
@@ -130,7 +130,7 @@ export default function Skills() {
                   {category.items.map((item) => (
                     <li
                       key={item}
-                      className="rounded-md bg-[var(--bg)]/60 px-2.5 py-1 font-mono text-[11px] text-secondary transition-colors duration-300 group-hover:text-primary"
+                      className="chip-bg rounded-md px-2.5 py-1 font-mono text-[11px] text-secondary transition-colors duration-300 group-hover:text-primary"
                     >
                       {item}
                     </li>

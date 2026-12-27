@@ -179,7 +179,7 @@ export default function Navbar({ isDark, onToggleTheme }) {
           backdropFilter: 'blur(20px)',
         }}
       >
-        <nav aria-label="Mobile navigation" className="flex flex-col gap-7">
+        <nav aria-label="Mobile navigation" className="flex flex-col gap-5">
           {[{ id: 'about', label: 'About' }, { id: 'skills', label: 'Skills' }, ...NAV_LINKS].map(
             (link, idx) => (
               <a
@@ -190,13 +190,13 @@ export default function Navbar({ isDark, onToggleTheme }) {
                   handleNavClick(link.id);
                 }}
                 style={{ transitionDelay: `${mobileOpen ? idx * 45 : 0}ms` }}
-                className={`font-sans text-4xl font-semibold tracking-tight transition-all duration-500 ${
+                className={`flex items-baseline font-sans text-xl font-medium tracking-tight transition-all duration-500 sm:text-2xl ${
                   mobileOpen
                     ? 'translate-y-0 opacity-100'
                     : 'translate-y-6 opacity-0'
                 } ${activeSection === link.id ? 'accent-text' : 'text-primary'}`}
               >
-                <span className="mr-4 font-mono text-xs text-muted align-middle">
+                <span className="mr-3.5 font-mono text-[11px] text-muted">
                   0{idx + 1}
                 </span>
                 {link.label}
@@ -205,7 +205,7 @@ export default function Navbar({ isDark, onToggleTheme }) {
           )}
         </nav>
 
-        <div className="mt-14 border-t border-subtle pt-6">
+        <div className="mt-10 border-t border-subtle pt-5">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
             Tamil Nadu, India
           </p>
