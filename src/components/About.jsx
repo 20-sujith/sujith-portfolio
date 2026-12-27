@@ -115,7 +115,7 @@ export default function About() {
                 className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--text-primary)] px-6 py-3 font-mono text-xs uppercase tracking-[0.16em] text-[var(--bg)] transition-all duration-300 hover:scale-[1.02] hover:opacity-90"
               >
                 <Download className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
-                Download Resume
+                Download CV
               </a>
 
               <a

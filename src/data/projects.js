@@ -1,17 +1,81 @@
-import schoolCompetitionImg from '../assets/images/school-competition.jpg';
-import schoolStoreImg from '../assets/images/school-store.jpg';
-import studentManagementImg from '../assets/images/student-management.jpg';
-import nimalanGroupsImg from '../assets/images/nimalan-groups.jpg';
-import hotelNeelakandanImg from '../assets/images/hotel-neelakandan.jpg';
-import zionSafetyImg from '../assets/images/zion-safety.jpg';
-import tamilNaduFireSafetyImg from '../assets/images/tamil-nadu-fire-safety.jpg';
-import schoolOnlineExamImg from '../assets/images/school-online-exam.jpg';
-import paisavestImg from '../assets/images/paisavest.jpg';
+import schoolCompetitionFallback from '../assets/images/school-competition.jpg';
+import schoolStoreFallback from '../assets/images/school-store.jpg';
+import studentManagementFallback from '../assets/images/student-management.jpg';
+import nimalanGroupsFallback from '../assets/images/nimalan-groups.jpg';
+import hotelNeelakandanFallback from '../assets/images/hotel-neelakandan.jpg';
+import zionSafetyFallback from '../assets/images/zion-safety.jpg';
+import tamilNaduFireSafetyFallback from '../assets/images/tamil-nadu-fire-safety.jpg';
+import schoolOnlineExamFallback from '../assets/images/school-online-exam.jpg';
+import paisavestFallback from '../assets/images/paisavest.jpg';
 
-export const projects = [
+// Automatically load every screenshot inside individual project folders under src/assets/images/<folder>/
+const folderImageModules = import.meta.glob(
+  '../assets/images/*/*.{png,jpg,jpeg,webp,avif,PNG,JPG,JPEG,WEBP,AVIF}',
+  { eager: true, import: 'default' }
+);
+
+function formatScreenshotLabel(filename) {
+  return filename
+    .replace(/\.[^/.]+$/, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function getCoverPriority(filename) {
+  const lower = filename.toLowerCase();
+  if (lower.includes('admin-dashboard') || lower === 'dashboard.png' || lower.includes('dashboard')) {
+    return 0;
+  }
+  if (lower.includes('participant-count')) return 1;
+  if (lower.includes('online-exam-login')) return 2;
+  if (lower.includes('mark-entry')) return 3;
+  return 10;
+}
+
+const imagesByFolder = {};
+Object.entries(folderImageModules).forEach(([path, src]) => {
+  const match = path.match(/\.\.\/assets\/images\/([^/]+)\/([^/]+)$/);
+  if (!match) return;
+  const [, folder, filename] = match;
+  if (!imagesByFolder[folder]) imagesByFolder[folder] = [];
+  imagesByFolder[folder].push({
+    src,
+    filename,
+    label: formatScreenshotLabel(filename),
+  });
+});
+
+// Sort each folder so dashboards/main views appear first, then alphabetically
+Object.values(imagesByFolder).forEach((list) => {
+  list.sort((a, b) => {
+    const diff = getCoverPriority(a.filename) - getCoverPriority(b.filename);
+    if (diff !== 0) return diff;
+    return a.filename.localeCompare(b.filename);
+  });
+});
+
+function resolveProjectMedia(folder, fallbackImage, title) {
+  const folderImages = imagesByFolder[folder];
+  if (folderImages && folderImages.length > 0) {
+    return {
+      image: fallbackImage,
+      images: folderImages,
+      hasRealScreenshots: true,
+    };
+  }
+  return {
+    image: fallbackImage,
+    images: [{ src: fallbackImage, filename: 'preview.jpg', label: `${title} Preview` }],
+    hasRealScreenshots: false,
+  };
+}
+
+const rawProjects = [
   {
     id: 'school-competition',
     index: '01',
+    folder: 'school_competition',
+    fallbackImage: schoolCompetitionFallback,
     title: 'School Competition Management System',
     category: 'Event Platform',
     filterTag: 'Core PHP',
@@ -24,13 +88,14 @@ export const projects = [
       'Managed 30+ events with 1000+ participants annually.',
     ],
     technologies: ['Core PHP', 'MySQL', 'AJAX', 'JavaScript', 'jQuery'],
-    image: schoolCompetitionImg,
     liveUrl: null,
     githubUrl: null,
   },
   {
     id: 'school-store',
     index: '02',
+    folder: 'school_store',
+    fallbackImage: schoolStoreFallback,
     title: 'School Store Management System',
     category: 'Inventory & Sales',
     filterTag: 'Core PHP',
@@ -43,13 +108,14 @@ export const projects = [
       'Added barcode search and reporting dashboards to reduce stock mismatch issues.',
     ],
     technologies: ['Core PHP', 'MySQL', 'AJAX', 'JavaScript', 'jQuery'],
-    image: schoolStoreImg,
     liveUrl: null,
     githubUrl: null,
   },
   {
     id: 'student-management',
     index: '03',
+    folder: 'student_management',
+    fallbackImage: studentManagementFallback,
     title: 'Student Management System',
     category: 'Academic Portal',
     filterTag: 'Core PHP',
@@ -62,13 +128,14 @@ export const projects = [
       'Reduced paperwork and improved data accuracy for 500+ students.',
     ],
     technologies: ['Core PHP', 'MySQL', 'AJAX', 'JavaScript', 'jQuery'],
-    image: studentManagementImg,
     liveUrl: null,
     githubUrl: null,
   },
   {
     id: 'nimalan-groups',
     index: '04',
+    folder: 'nimalan_groups',
+    fallbackImage: nimalanGroupsFallback,
     title: 'Nimalan Groups',
     category: 'Investment Platform',
     filterTag: 'Core PHP',
@@ -80,13 +147,14 @@ export const projects = [
       'Generated customer, commission, and investment analytics reports.',
     ],
     technologies: ['Core PHP', 'MySQL', 'AJAX', 'JavaScript', 'jQuery'],
-    image: nimalanGroupsImg,
     liveUrl: null,
     githubUrl: null,
   },
   {
     id: 'hotel-neelakandan',
     index: '05',
+    folder: 'hotel_neelakandan',
+    fallbackImage: hotelNeelakandanFallback,
     title: 'Hotel Neelakandan',
     category: 'Hospitality Inventory',
     filterTag: 'Core PHP',
@@ -98,13 +166,14 @@ export const projects = [
       'Reduced stock wastage and improved inventory control accuracy.',
     ],
     technologies: ['Core PHP', 'MySQL', 'AJAX', 'JavaScript', 'jQuery'],
-    image: hotelNeelakandanImg,
     liveUrl: null,
     githubUrl: null,
   },
   {
     id: 'zion-safety-solutions',
     index: '06',
+    folder: 'zion_safety',
+    fallbackImage: zionSafetyFallback,
     title: 'Zion Safety Solutions',
     category: 'Sales & Invoicing',
     filterTag: 'Core PHP',
@@ -117,13 +186,14 @@ export const projects = [
       'Automated certificate generation for completed sales and services.',
     ],
     technologies: ['Core PHP', 'MySQL', 'AJAX', 'JavaScript', 'jQuery'],
-    image: zionSafetyImg,
     liveUrl: null,
     githubUrl: null,
   },
   {
     id: 'tamil-nadu-fire-safety',
     index: '07',
+    folder: 'tamilnadu_fire',
+    fallbackImage: tamilNaduFireSafetyFallback,
     title: 'Tamil Nadu Fire & Safety',
     category: 'Training System',
     filterTag: 'Core PHP',
@@ -135,13 +205,14 @@ export const projects = [
       'Implemented one-click marksheet and certificate generation.',
     ],
     technologies: ['Core PHP', 'MySQL', 'AJAX', 'JavaScript', 'jQuery'],
-    image: tamilNaduFireSafetyImg,
     liveUrl: null,
     githubUrl: null,
   },
   {
     id: 'school-online-exam',
     index: '08',
+    folder: 'online_exam',
+    fallbackImage: schoolOnlineExamFallback,
     title: 'School Online Exam System',
     category: 'Assessment Portal',
     filterTag: 'Core PHP',
@@ -154,13 +225,14 @@ export const projects = [
       'Added live running exam timer, automatic mark calculation, and submission.',
     ],
     technologies: ['Core PHP', 'MySQL', 'AJAX', 'JavaScript', 'jQuery'],
-    image: schoolOnlineExamImg,
     liveUrl: null,
     githubUrl: null,
   },
   {
     id: 'paisavest',
     index: '09',
+    folder: 'paisavest',
+    fallbackImage: paisavestFallback,
     title: 'Paisavest',
     category: 'MERN Stack Platform',
     filterTag: 'MERN Stack',
@@ -173,8 +245,12 @@ export const projects = [
       'Designed REST APIs with Express.js backed by MongoDB schemas.',
     ],
     technologies: ['React.js', 'Node.js', 'Express.js', 'MongoDB'],
-    image: paisavestImg,
     liveUrl: null,
     githubUrl: null,
   },
 ];
+
+export const projects = rawProjects.map(({ folder, fallbackImage, ...rest }) => ({
+  ...rest,
+  ...resolveProjectMedia(folder, fallbackImage, rest.title),
+}));

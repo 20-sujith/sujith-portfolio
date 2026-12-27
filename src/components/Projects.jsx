@@ -1,7 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, CheckCircle2, Github, Info, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Github,
+  Images,
+  Info,
+  X,
+} from 'lucide-react';
 import { projects } from '../data/projects';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -9,10 +18,29 @@ gsap.registerPlugin(ScrollTrigger);
 const FILTERS = ['All', 'Core PHP', 'MERN Stack'];
 
 function ProjectModal({ project, onClose }) {
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    setActiveSlide(0);
+  }, [project?.id]);
+
+  const gallery = project?.images || [];
+  const hasGallery = gallery.length > 1;
+  const currentMedia = gallery[activeSlide] || {
+    src: project?.image,
+    label: project?.title,
+  };
+
   useEffect(() => {
     if (!project) return;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
+      if (hasGallery && e.key === 'ArrowRight') {
+        setActiveSlide((prev) => (prev + 1) % gallery.length);
+      }
+      if (hasGallery && e.key === 'ArrowLeft') {
+        setActiveSlide((prev) => (prev - 1 + gallery.length) % gallery.length);
+      }
     };
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
@@ -20,9 +48,12 @@ function ProjectModal({ project, onClose }) {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [project, onClose]);
+  }, [project, onClose, hasGallery, gallery.length]);
 
   if (!project) return null;
+
+  const goPrev = () => setActiveSlide((prev) => (prev - 1 + gallery.length) % gallery.length);
+  const goNext = () => setActiveSlide((prev) => (prev + 1) % gallery.length);
 
   return (
     <div
@@ -47,15 +78,75 @@ function ProjectModal({ project, onClose }) {
           <X className="h-4 w-4" />
         </button>
 
-        {/* Preview banner */}
+        {/* Preview banner with multi-screenshot gallery controls */}
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0c121a]">
           <img
-            src={project.image}
-            alt={`${project.title} interface showcase`}
-            className="h-full w-full object-cover"
+            key={currentMedia.src}
+            src={currentMedia.src}
+            alt={`${project.title} — ${currentMedia.label}`}
+            className="h-full w-full object-contain"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-transparent" />
+
+          {/* Slide counter + screen name */}
+          <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2 rounded-full border border-white/15 bg-[#0c121a]/80 px-3.5 py-1.5 font-mono text-[11px] text-white/90 backdrop-blur-md">
+            {hasGallery && (
+              <span style={{ color: 'var(--accent-orange)' }}>
+                {activeSlide + 1} / {gallery.length}
+              </span>
+            )}
+            {hasGallery && <span className="opacity-40">•</span>}
+            <span>{currentMedia.label}</span>
+          </div>
+
+          {hasGallery && (
+            <>
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous screenshot"
+                className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0c121a]/75 text-white backdrop-blur-md transition-colors hover:border-[var(--accent-orange)] hover:text-[var(--accent-orange)]"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next screenshot"
+                className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0c121a]/75 text-white backdrop-blur-md transition-colors hover:border-[var(--accent-orange)] hover:text-[var(--accent-orange)]"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </>
+          )}
         </div>
+
+        {/* Clickable thumbnail strip when project has multiple screenshots */}
+        {hasGallery && (
+          <div className="flex gap-2.5 overflow-x-auto border-b border-subtle bg-[#0d141d]/40 px-6 py-3 sm:px-8 md:px-10">
+            {gallery.map((item, idx) => {
+              const active = idx === activeSlide;
+              return (
+                <button
+                  key={item.src}
+                  type="button"
+                  onClick={() => setActiveSlide(idx)}
+                  aria-label={`View ${item.label}`}
+                  className={`relative h-14 w-24 shrink-0 overflow-hidden rounded-lg border transition-all duration-200 ${
+                    active
+                      ? 'border-[var(--accent-orange)] ring-2 ring-[var(--accent-orange)]/40 opacity-100'
+                      : 'border-subtle opacity-60 hover:opacity-95'
+                  }`}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.label}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Content */}
         <div className="p-6 sm:p-8 md:p-10">
@@ -310,14 +401,22 @@ export default function Projects() {
                         src={project.image}
                         alt={`${project.title} preview`}
                         loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
+                        className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
                       />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d141d]/65 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-35" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d141d]/55 via-transparent to-transparent opacity-50 transition-opacity duration-500 group-hover:opacity-25" />
 
                       {/* Subtle top-left index badge */}
-                      <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-[#111923]/65 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-white/90 backdrop-blur-md">
+                      <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-[#111923]/72 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-white/95 backdrop-blur-md">
                         {project.index} / {project.category}
                       </span>
+
+                      {/* Screenshot count badge when folder has multiple images */}
+                      {project.images.length > 1 && (
+                        <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#111923]/78 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/95 backdrop-blur-md">
+                          <Images className="h-3 w-3 text-[#ff7a3d]" />
+                          {project.images.length} Screens
+                        </span>
+                      )}
                     </div>
                   </button>
                 </div>

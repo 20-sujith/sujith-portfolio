@@ -259,7 +259,7 @@ export default function Contact() {
                   className="surface-panel inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-primary transition-colors hover:border-[var(--accent-pink)]"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Resume PDF
+                  Download CV
                 </a>
               </div>
             </div>
