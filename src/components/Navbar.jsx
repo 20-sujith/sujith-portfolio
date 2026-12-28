@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { Menu, X } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import { useProjectTransition } from '../context/ProjectTransitionContext';
 
 const NAV_LINKS = [
   { id: 'projects', label: 'Projects' },
@@ -11,20 +13,33 @@ const NAV_LINKS = [
 
 export default function Navbar({ isDark, onToggleTheme }) {
   const navRef = useRef(null);
+  const location = useLocation();
+  const { introDone, navigateHomeLogo, navigateToHomeSection } = useProjectTransition();
+  const isProjectPage = location.pathname.startsWith('/projects/');
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
+    if (!navRef.current) return;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!prefersReduced && navRef.current) {
-      gsap.fromTo(
-        navRef.current,
-        { y: -24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', delay: 0.15 }
-      );
+
+    if (!introDone) {
+      gsap.set(navRef.current, { opacity: 0, y: prefersReduced ? 0 : -20 });
+      return;
     }
-  }, []);
+
+    if (prefersReduced) {
+      gsap.to(navRef.current, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
+      return;
+    }
+
+    gsap.fromTo(
+      navRef.current,
+      { y: -20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.72, ease: 'power3.out' }
+    );
+  }, [introDone]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -36,30 +51,57 @@ export default function Navbar({ isDark, onToggleTheme }) {
   }, []);
 
   useEffect(() => {
-    const sections = ['home', 'about', 'skills', 'projects', 'experience', 'education', 'contact']
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
+    if (isProjectPage) {
+      setActiveSection('projects');
+      return;
+    }
 
-    if (!sections.length) return;
+    const sectionIds = ['home', 'about', 'skills', 'projects', 'experience', 'education', 'contact'];
+    let rafId = null;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-35% 0px -45% 0px',
-        threshold: [0.1, 0.25, 0.5],
+    const updateActiveSection = () => {
+      rafId = null;
+
+      // If near the bottom of the page, highlight Contact
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (atBottom && document.getElementById('contact')) {
+        setActiveSection('contact');
+        return;
       }
-    );
 
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
-  }, []);
+      // Use a viewport trigger line instead of IntersectionObserver ratio thresholds
+      // so very tall sections (like Projects & Experience) still activate reliably.
+      const triggerY = Math.min(Math.max(window.innerHeight * 0.35, 160), 320);
+      let current = 'home';
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= triggerY) {
+          current = id;
+        }
+      }
+
+      setActiveSection(current);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
+  }, [isProjectPage, location.pathname]);
 
   useEffect(() => {
     if (mobileOpen) {
@@ -74,10 +116,7 @@ export default function Navbar({ isDark, onToggleTheme }) {
 
   const handleNavClick = (id) => {
     setMobileOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    navigateToHomeSection(id);
   };
 
   return (
@@ -96,10 +135,11 @@ export default function Navbar({ isDark, onToggleTheme }) {
         <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 md:px-12 lg:px-16">
           {/* Brand mark */}
           <a
-            href="#home"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              handleNavClick('home');
+              setMobileOpen(false);
+              navigateHomeLogo();
             }}
             className="group flex items-center gap-0.5 font-sans text-lg font-bold tracking-[0.14em] text-primary transition-opacity hover:opacity-80 md:text-xl"
           >

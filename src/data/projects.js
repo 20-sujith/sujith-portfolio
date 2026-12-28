@@ -8,8 +8,14 @@ import tamilNaduFireSafetyFallback from '../assets/images/tamil-nadu-fire-safety
 import schoolOnlineExamFallback from '../assets/images/school-online-exam.jpg';
 import paisavestFallback from '../assets/images/paisavest.jpg';
 
-// Automatically load every screenshot inside individual project folders under src/assets/images/<folder>/
-const folderImageModules = import.meta.glob(
+// Automatically load screenshots from src/assets/projects/<slug-or-folder>/ first
+// (as requested for project detail pages), and fall back to existing folders in src/assets/images/<folder>/.
+const projectFolderModules = import.meta.glob(
+  '../assets/projects/*/*.{png,jpg,jpeg,webp,avif,PNG,JPG,JPEG,WEBP,AVIF}',
+  { eager: true, import: 'default' }
+);
+
+const legacyImageFolderModules = import.meta.glob(
   '../assets/images/*/*.{png,jpg,jpeg,webp,avif,PNG,JPG,JPEG,WEBP,AVIF}',
   { eager: true, import: 'default' }
 );
@@ -32,37 +38,63 @@ function getCoverPriority(filename) {
   return 10;
 }
 
-const imagesByFolder = {};
-Object.entries(folderImageModules).forEach(([path, src]) => {
-  const match = path.match(/\.\.\/assets\/images\/([^/]+)\/([^/]+)$/);
-  if (!match) return;
-  const [, folder, filename] = match;
-  if (!imagesByFolder[folder]) imagesByFolder[folder] = [];
-  imagesByFolder[folder].push({
-    src,
-    filename,
-    label: formatScreenshotLabel(filename),
+function groupModulesByFolder(modules, pattern) {
+  const grouped = {};
+  Object.entries(modules).forEach(([path, src]) => {
+    const match = path.match(pattern);
+    if (!match) return;
+    const [, folder, filename] = match;
+    if (!grouped[folder]) grouped[folder] = [];
+    grouped[folder].push({
+      src,
+      filename,
+      label: formatScreenshotLabel(filename),
+    });
   });
-});
 
-// Sort each folder so dashboards/main views appear first, then alphabetically
-Object.values(imagesByFolder).forEach((list) => {
-  list.sort((a, b) => {
-    const diff = getCoverPriority(a.filename) - getCoverPriority(b.filename);
-    if (diff !== 0) return diff;
-    return a.filename.localeCompare(b.filename);
+  // Sort each folder so dashboards/main views appear first, then alphabetically
+  Object.values(grouped).forEach((list) => {
+    list.sort((a, b) => {
+      const diff = getCoverPriority(a.filename) - getCoverPriority(b.filename);
+      if (diff !== 0) return diff;
+      return a.filename.localeCompare(b.filename);
+    });
   });
-});
 
-function resolveProjectMedia(folder, fallbackImage, title) {
-  const folderImages = imagesByFolder[folder];
-  if (folderImages && folderImages.length > 0) {
+  return grouped;
+}
+
+const projectScreenshotsByFolder = groupModulesByFolder(
+  projectFolderModules,
+  /\.\.\/assets\/projects\/([^/]+)\/([^/]+)$/
+);
+
+const legacyImagesByFolder = groupModulesByFolder(
+  legacyImageFolderModules,
+  /\.\.\/assets\/images\/([^/]+)\/([^/]+)$/
+);
+
+function resolveProjectMedia(slug, folder, fallbackImage, title) {
+  const newFolderImages =
+    projectScreenshotsByFolder[slug] || projectScreenshotsByFolder[folder];
+  if (newFolderImages && newFolderImages.length > 0) {
     return {
       image: fallbackImage,
-      images: folderImages,
+      images: newFolderImages,
       hasRealScreenshots: true,
     };
   }
+
+  const legacyFolderImages =
+    legacyImagesByFolder[folder] || legacyImagesByFolder[slug];
+  if (legacyFolderImages && legacyFolderImages.length > 0) {
+    return {
+      image: fallbackImage,
+      images: legacyFolderImages,
+      hasRealScreenshots: true,
+    };
+  }
+
   return {
     image: fallbackImage,
     images: [{ src: fallbackImage, filename: 'preview.jpg', label: `${title} Preview` }],
@@ -252,5 +284,7 @@ const rawProjects = [
 
 export const projects = rawProjects.map(({ folder, fallbackImage, ...rest }) => ({
   ...rest,
-  ...resolveProjectMedia(folder, fallbackImage, rest.title),
+  slug: rest.id,
+  role: rest.role || 'Full Stack Developer',
+  ...resolveProjectMedia(rest.id, folder, fallbackImage, rest.title),
 }));

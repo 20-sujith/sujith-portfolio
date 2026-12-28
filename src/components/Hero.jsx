@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ArrowDownRight, Download } from 'lucide-react';
+import { useProjectTransition } from '../context/ProjectTransitionContext';
 
 const CODE_TOKENS = [
   { text: 'const', type: 'keyword' },
@@ -79,6 +80,7 @@ function renderHighlightedCode(charLimit, isDark) {
 
 export default function Hero({ isDark }) {
   const heroRef = useRef(null);
+  const { introDone } = useProjectTransition();
   const [typedCount, setTypedCount] = useState(() => {
     if (typeof window !== 'undefined') {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -88,31 +90,52 @@ export default function Hero({ isDark }) {
     return 0;
   });
 
-  // Entrance animations for text & editor
+  // Entrance animations for text & editor (runs after first-load Curtain wipes off)
   useEffect(() => {
+    if (!heroRef.current) return;
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !heroRef.current) return;
+    const staggerEls = heroRef.current.querySelectorAll('.hero-stagger');
+    const editorEl = heroRef.current.querySelector('.hero-editor-wrap');
+
+    if (!introDone) {
+      gsap.set(staggerEls, { opacity: 0, y: prefersReduced ? 0 : 24 });
+      if (editorEl) gsap.set(editorEl, { opacity: 0, y: prefersReduced ? 0 : 26 });
+      return;
+    }
 
     const ctx = gsap.context(() => {
+      if (prefersReduced) {
+        gsap.to([...staggerEls, editorEl].filter(Boolean), {
+          opacity: 1,
+          y: 0,
+          duration: 0.35,
+          ease: 'power2.out',
+        });
+        return;
+      }
+
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
       tl.fromTo(
         '.hero-stagger',
-        { y: 26, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.85, stagger: 0.1, delay: 0.15 }
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.72, stagger: 0.08 }
       ).fromTo(
         '.hero-editor-wrap',
-        { y: 28, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' },
-        '-=0.55'
+        { y: 26, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.78, ease: 'power3.out' },
+        '-=0.45'
       );
     }, heroRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [introDone]);
 
-  // Typing animation — runs once, skips completely for reduced motion
+  // Typing animation — runs once after intro finishes, skips completely for reduced motion
   useEffect(() => {
+    if (!introDone) return undefined;
+
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mq.matches) {
       setTypedCount(TOTAL_CHARS);
@@ -131,9 +154,9 @@ export default function Hero({ isDark }) {
       }
     };
 
-    timeoutId = window.setTimeout(tick, 420);
+    timeoutId = window.setTimeout(tick, 320);
     return () => window.clearTimeout(timeoutId);
-  }, []);
+  }, [introDone]);
 
   const lineNumbers = useMemo(() => [1, 2, 3, 4, 5, 6], []);
 

@@ -1,11 +1,14 @@
 import React from 'react';
 import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react';
+import { useProjectTransition } from '../context/ProjectTransitionContext';
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const { navigateHomeLogo } = useProjectTransition();
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
 
   return (
@@ -13,10 +16,10 @@ export default function Footer() {
       <div className="mx-auto flex w-full max-w-[1320px] flex-col items-start justify-between gap-8 px-6 md:flex-row md:items-center md:px-12 lg:px-16">
         <div>
           <a
-            href="#home"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              scrollToTop();
+              navigateHomeLogo();
             }}
             className="font-sans text-lg font-bold tracking-[0.14em] text-primary"
           >
